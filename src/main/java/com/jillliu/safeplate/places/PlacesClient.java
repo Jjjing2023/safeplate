@@ -42,7 +42,7 @@ public class PlacesClient {
                 .header("Content-Type", "application/json")
                 .header("X-Goog-Api-Key", apiKey)
                 .header("X-Goog-FieldMask",
-                        "places.id,places.displayName,places.formattedAddress,places.rating,places.location,places.priceLevel,places.types,places.userRatingCount,places.websiteUri,places.googleMapsUri")
+                        "places.id,places.displayName,places.formattedAddress,places.rating,places.location,places.priceLevel,places.types,places.userRatingCount,places.websiteUri,places.googleMapsUri,contextualContents")
                 .POST(HttpRequest.BodyPublishers.ofString(body))
                 .build();
 

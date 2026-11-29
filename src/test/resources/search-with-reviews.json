@@ -1,0 +1,40 @@
+{
+  "places": [
+    { "id": "p0", "displayName": { "text": "A" } },
+    { "id": "p1", "displayName": { "text": "B" } }
+  ],
+  "contextualContents": [
+    {
+      "reviews": [
+        { "name": "places/0", "text": { "text": "review for place 0" } }
+      ],
+      "justifications": [
+        {
+          "reviewJustification": {
+            "review": {
+              "name": "places/0",
+              "text": { "text": "review for place 0" }
+            }
+          }
+        },
+        { "businessAvailabilityAttributesJustification": { "takeout": true } }
+      ]
+    },
+    {
+      "reviews": [
+        { "name": "places/1", "text": { "text": "review for place 1" } }
+      ],
+      "justifications": [
+        {
+          "reviewJustification": {
+            "review": {
+              "name": "places/1-j",
+              "text": { "text": "justification only for place 1" }
+            }
+          }
+        },
+        { "businessAvailabilityAttributesJustification": { "takeout": true } }
+      ]
+    }
+  ]
+}
