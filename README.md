@@ -4,7 +4,9 @@ Find nearby restaurants that can safely accommodate a gluten-free diet, backed b
 
 Tap **Find GF food near me** on your phone. SafePlate searches nearby places, reads their reviews with an LLM, and returns a ranked list. Each result shows a safety level, the distance, and the review quote the level is based on.
 
-<![SafePlate on iPhone](docs/screenshot.png) -->
+<p align="center">
+  <img src="docs/screenshot.png" alt="SafePlate on iPhone" width="300">
+</p>
 
 ## How it works
 
