@@ -13,7 +13,7 @@ import com.jillliu.safeplate.places.LatLng;
 @RestController
 public class SearchController {
     private static final String QUERY = "gluten free food";
-    private static final double RADIUS_METERS = 1000;
+    private static final double RADIUS_METERS = 3000;
 
     private final Orchestrator orchestrator;
 

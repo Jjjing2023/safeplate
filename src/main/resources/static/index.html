@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>SafePlate</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#2f7d4f" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="SafePlate" />
+    <style>
+      body {
+        font-family: -apple-system, system-ui, sans-serif;
+        margin: 0;
+        padding: 16px;
+        padding-top: max(16px, env(safe-area-inset-top));
+        background: #f6f6f3;
+        color: #222;
+      }
+      h1 {
+        font-size: 22px;
+        margin: 0 0 12px;
+      }
+      button {
+        width: 100%;
+        padding: 16px;
+        font-size: 18px;
+        border: 0;
+        border-radius: 12px;
+        background: #2f7d4f;
+        color: #fff;
+      }
+      button:disabled {
+        background: #999;
+      }
+      #status {
+        margin: 12px 0;
+        color: #555;
+      }
+      .card {
+        background: #fff;
+        border-radius: 12px;
+        padding: 14px;
+        margin-bottom: 12px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+      .name {
+        font-weight: 600;
+        font-size: 17px;
+      }
+      .badge {
+        font-size: 12px;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 999px;
+        color: #fff;
+      }
+      .GREEN {
+        background: #2f7d4f;
+      }
+      .YELLOW {
+        background: #c99a06;
+      }
+      .UNKNOWN {
+        background: #888;
+      }
+      .meta {
+        color: #666;
+        font-size: 14px;
+        margin: 4px 0 8px;
+      }
+      .quote {
+        font-style: italic;
+        margin: 0 0 8px;
+      }
+      a {
+        color: #2f6fb0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>SafePlate</h1>
+    <button id="find">Find GF food near me</button>
+    <div id="status"></div>
+    <div id="results"></div>
+
+    <script>
+      const PRICE = {
+        FREE: "Free",
+        INEXPENSIVE: "$",
+        MODERATE: "$$",
+        EXPENSIVE: "$$$",
+        VERY_EXPENSIVE: "$$$$",
+      };
+      const button = document.getElementById("find");
+      const statusEl = document.getElementById("status");
+      const results = document.getElementById("results");
+
+      button.addEventListener("click", () => {
+        if (!navigator.geolocation) {
+          statusEl.textContent = "This browser has no geolocation.";
+          return;
+        }
+        button.disabled = true;
+        results.replaceChildren();
+        statusEl.textContent = "Getting your location...";
+        navigator.geolocation.getCurrentPosition(
+          search,
+          (err) => {
+            statusEl.textContent = "Location error: " + err.message;
+            button.disabled = false;
+          },
+          { enableHighAccuracy: true, timeout: 15000 },
+        );
+      });
+
+      async function search(pos) {
+        const { latitude, longitude } = pos.coords;
+        statusEl.textContent =
+          "Reading reviews nearby. First search can take ~2 minutes...";
+        try {
+          const res = await fetch(
+            `/api/search?lat=${latitude}&lng=${longitude}`,
+          );
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          render(data);
+        } catch (e) {
+          statusEl.textContent = "Search failed: " + e.message;
+        } finally {
+          button.disabled = false;
+        }
+      }
+
+      function render(data) {
+        const list = data.ranked;
+        let msg =
+          list.length === 0
+            ? "No places found within 3 km."
+            : `${list.length} place${list.length === 1 ? "" : "s"} within 3 km.`;
+        if (data.failedCount > 0)
+          msg += ` (${data.failedCount} reviews could not be read)`;
+        statusEl.textContent = msg;
+
+        for (const item of list) {
+          const r = item.restaurant,
+            a = item.assessment;
+          const card = el("div", "card");
+
+          const row = el("div", "row");
+          row.append(
+            el("span", "name", r.name),
+            el("span", "badge " + a.level, a.level),
+          );
+          card.append(row);
+
+          const parts = [Math.round(item.distanceMeters) + " m"];
+          if (PRICE[r.priceLevel]) parts.push(PRICE[r.priceLevel]);
+          if (r.rating != null) parts.push("★ " + r.rating);
+          card.append(el("div", "meta", parts.join(" · ")));
+
+          if (a.quote) card.append(el("p", "quote", "“" + a.quote + "”"));
+
+          const link = el("a", null, "Open in Google Maps");
+          link.href = r.googleMapsUri;
+          link.target = "_blank";
+          card.append(link);
+
+          results.append(card);
+        }
+      }
+
+      // textContent (never innerHTML): review text comes from strangers on the internet.
+      function el(tag, cls, text) {
+        const e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text != null) e.textContent = text;
+        return e;
+      }
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js");
+      }
+    </script>
+  </body>
+</html>
